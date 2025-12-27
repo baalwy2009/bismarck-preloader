@@ -1,0 +1,75 @@
+mainmenu_name "U-Boot Configuration"
+
+mainmenu_option next_comment
+comment 'Board'
+
+define_int  CONFIG_EXCEPTION_BASE CONFIG_SYS_TEXT_BASE
+choice 'Realtek' "
+	RTL9601B  CONFIG_RTL9601B
+	RTL9601C  CONFIG_RTL9601C
+	RTL9602C  CONFIG_RTL9602C
+	RTL9603CVD CONFIG_RTL9603CVD
+	APRO      CONFIG_APRO
+"
+
+if [ "$CONFIG_LUNA" != "y" ] &&
+   [ "$CONFIG_RTL9601B" != "y" ] && 
+   [ "$CONFIG_RTL9602C" != "y" ] && [ "$CONFIG_RTL8685S" != "y" ] &&
+   [ "$CONFIG_GFAST" != "y" ] && [ "$CONFIG_RTL9300" != "y" ] &&
+   [ "$CONFIG_RTL9310" != "y" ] && [ "$CONFIG_APRO" != "y" ]; then
+	string "Target (in boards.cfg)" CONFIG_TARGET_NAME
+fi
+
+if [ "$CONFIG_LUNA" = "y" ]; then
+	choice 'Console' "UART0 CONFIG_UART0
+	                  UART1 CONFIG_UART1" UART0
+fi
+
+comment 'U-Boot Location'
+hex 'U-Boot Text Base' CONFIG_SYS_TEXT_BASE  	0x80F00000
+
+endmenu
+
+if [ "$CONFIG_RTL9601B" = "y" ]; then
+	source ./board/Realtek/rtl9601b/menuconfig.in
+elif [ "$CONFIG_RTL9602C" = "y" ]; then
+	source ./board/Realtek/rtl9602C/menuconfig.in
+elif [ "$CONFIG_RTL9603CVD" = "y" ]; then
+	source ./board/Realtek/rtl9603cvd/menuconfig.in
+elif [ "$CONFIG_APRO" = "y" ]; then
+	source ./board/Realtek/apro/menuconfig.in
+fi
+
+mainmenu_option next_comment
+comment 'uboot features'
+
+if [ "$CONFIG_SPI_NAND_FLASH" = "y" ]; then     ### TODO: MTD/UBI only supppoted on SPI NAND now
+
+	bool "Memory Technology Device (MTD) support" CONFIG_MTD_DEVICE
+
+if [ "$CONFIG_MTD_DEVICE" = "y" ]; then
+
+	define_bool CONFIG_MTD_PARTITIONS y
+	define_bool CONFIG_CMD_MTDPARTS y
+        ###define_string MTDIDS_DEFAULT "nand0=spinand"
+        ###define_string MTDPARTS_DEFAULT "mtdparts=spinand:768K(boot),128K(env),128K(env2),11M(config),8M(k0),48640K(r0),8M(k1),48640K(r1),128M(app)"
+
+	bool "Enable UBI - Unsorted block images" CONFIG_CMD_UBI
+
+if [ "$CONFIG_CMD_UBI" = "y" ]; then
+
+	define_bool CONFIG_RBTREE y
+
+fi ###if [ "$CONFIG_CMD_UBI" = "y" ]; then
+
+fi ###if [ "$CONFIG_MTD_DEVICE" = "y" ]; then
+
+fi ###if [ "$CONFIG_SPI_NAND_FLASH" = "y" ]; then       ### TODO:
+
+bool "Version variable" CONFIG_VERSION_VARIABLE
+
+endmenu
+
+if [ "$CONFIG_SPI_NOR_FLASH" = "y" ]; then
+	source ./arch/otto/lib/nor_spif_vendors.in
+fi

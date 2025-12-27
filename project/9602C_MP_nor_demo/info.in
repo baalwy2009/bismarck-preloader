@@ -1,0 +1,16 @@
+template_name := 9602C_nor
+name_of_project := \"RTL9602C\"
+
+
+OTTO_FLASH_NOR := 
+FILTER_OUT_OBJS := 
+mirror := $(template_name)
+
+## Add chip pre-init function
+pre_init_list := src/platform/$(platform_name)/misc/pre_init_02C.c
+EXTRA_C_SRC = $(pre_init_list)
+
+HAS_LIB_LZMA := 
+
+MIPS16_OBJS += ab_LzmaDec.o ab_tlzma.o
+

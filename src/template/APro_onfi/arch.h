@@ -1,0 +1,68 @@
+//arch.h for template/APro_onfi
+#ifndef OTTO_NUM_DRAM_PARA
+#define OTTO_NUM_DRAM_PARA          1
+#endif
+
+#include <cpu/cpu.h>
+
+#ifndef __ASSEMBLER__
+#define SECTION_UART        SECTION_UNS_TEXT
+#define SECTION_CMD_NODE    __attribute__ ((section (".cli_node")))
+#define SECTION_CMD_MP_NODE __attribute__ ((section (".cli_mp_node")))
+#define SECTION_CMD_TAIL    __attribute__ ((section (".cli_tail")))
+
+#include <plr_sections.h>
+#include <util.h>
+#include <register_map.h>
+
+extern u8_t mapped_physical_sram_start;
+#define OTTO_BIG_BUFFER_END   ((u32_t)(&mapped_physical_sram_start))
+
+#ifndef DONT_DECLAIRE__SOC_SYMBOLS
+    extern soc_t _soc SECTION_SDATA;
+    #include <bios_io.h>
+    #define _onfi_info (_soc.flash_info.onfi_info)
+
+    // system parameters
+    #include <cg/cg.h>
+    #define SECTION_CG_CORE_INIT      UTIL_FAR SECTION_UNS_TEXT
+    #define SECTION_CG_MISC      SECTION_TEXT
+    #define SECTION_CG_MISC_DATA SECTION_RO
+    extern const cg_dev_freq_t cg_ddr2_proj_freq;
+    extern const cg_dev_freq_t cg_ddr3_proj_freq;
+    extern const u32_t lx_clk_dft;
+    #define SECTION_AUTOK SECTION_TEXT
+    #ifndef MEMCNTLR_DATA_SECTION
+        #define MEMCNTLR_DATA_SECTION SECTION_PARAMETERS
+    #endif
+
+    #define SECTION_ONFI_INFO SECTION_RECYCLE_DATA
+
+    #ifndef SECTION_ONFI_DATA
+        #define SECTION_ONFI_DATA  SECTION_PARAMETERS
+    #endif
+#endif //DONT_DECLAIRE__SOC_SYMBOLS
+extern int onfi_util_logical_page_read(void *data, u32_t page_num);
+#define MMU_READ_PAGE_FROM_FLASH(buf, virtual_page_num) onfi_util_logical_page_read((buf), (virtual_page_num))
+
+extern const char __msg_load_page_fail[] SECTION_SDATA;
+#define MSG_FAIL_LOAD_PAGE __msg_load_page_fail
+
+#define PLR_MAP_TABLE_SIZE 64
+
+#else //__ASSEMBLER__
+
+#define OTTO_BIG_BUFFER_END     (mapped_physical_sram_start)
+
+#endif //!__ASSEMBLER__
+
+#define OTTO_PLR_ECC_BUFFER     (OTTO_BIG_BUFFER_END - MAX_ECC_BUF_SIZE)
+#define OTTO_PLR_OOB_BUFFER     (OTTO_PLR_ECC_BUFFER - MAX_OOB_BUF_SIZE)
+#define OTTO_PLR_PAGE_BUFFER    (OTTO_PLR_OOB_BUFFER - MAX_PAGE_BUF_SIZE)
+#define OTTO_PLR_STACK_DEF      (OTTO_PLR_PAGE_BUFFER-4)
+
+#define SYSTEM_RESET() do { \
+    WDT_CTRLrv = 0x0; \
+    WDT_CTRLrv = 0x80000000;\
+	} while(0)
+

@@ -1,0 +1,24 @@
+template_name := APro_onfi
+name_of_project := \"RTL9607C/RTL9603C\"
+
+
+## Extended memory use information
+ONFI_USING_SYMBOL_TABLE_FUNCTION :=
+
+## For 2Gb ONFI flash, Only for test-chip
+ONFI_BYTES_PER_PAGE := 2048
+ONFI_PAGES_PER_BLK  := 64
+ONFI_BLKS_PER_CHIP  := 2048  
+
+#OC_GAP_FILL := 0x00
+
+
+FILTER_OUT_OBJS := 
+MIPS16_OBJS += ab_tlzma.o
+
+# ONFI driver relative policy decision
+onfi_path := src/platform/$(platform_name)/onfi
+onfi_path_prefix := $(onfi_path)/onfi_
+ONFI_VENDOR += toshiba.c samsung.c micron.c 
+EXTRA_C_SRC += $(addprefix $(onfi_path_prefix), $(ONFI_VENDOR))
+MIPS16_OBJS += $(patsubst $(onfi_path)/%.c, %.o, $(shell ls -U $(EXTRA_C_SRC) 2> /dev/null))

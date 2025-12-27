@@ -1,0 +1,4 @@
+template_name := 9602C_lplr
+FILTER_OUT_OBJS := 
+mirror := $(template_name)
+MIPS16_OBJS += ab_LzmaDec.o

@@ -1,0 +1,5 @@
+template_name := APro_lplr
+FILTER_OUT_OBJS := 
+mirror := $(template_name)
+MIPS16_OBJS += ab_LzmaDec.o
+CONFIG_SPI_NAND_FLASH_INIT_FIRST := 1 

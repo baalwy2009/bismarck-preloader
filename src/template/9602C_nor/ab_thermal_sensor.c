@@ -1,0 +1,1 @@
+platform/misc/thermal_sensor.c

@@ -1,0 +1,8 @@
+template_name := APro_nor
+name_of_project := \"RTL9607C/RTL9603C\"
+
+
+OTTO_FLASH_NOR := 
+FILTER_OUT_OBJS := 
+mirror := $(template_name)
+

@@ -1,0 +1,1 @@
+platform/onfi/onfi_symb_func.c

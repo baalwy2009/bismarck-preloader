@@ -1,0 +1,10 @@
+mainmenu_option next_comment
+comment 'NOR SPI-F Supported Vendors'
+
+bool 'MXIC'	CONFIG_SNOF_MXIC
+bool 'GD'	CONFIG_SNOF_GD
+bool 'WINBOND'	CONFIG_SNOF_WINBOND
+bool 'SPANSION'	CONFIG_SNOF_SPANSION
+bool 'MICRON'	CONFIG_SNOF_MICRON
+
+endmenu
