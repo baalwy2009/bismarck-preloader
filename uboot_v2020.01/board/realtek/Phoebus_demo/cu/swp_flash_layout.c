@@ -1172,6 +1172,11 @@ addOttoDefault(void)
 
 void swp_otto_flash_layout_init(void)
 {
+    if (env_get("fl_ubidev_fw0") != NULL) {
+        printf("II: LG GAPD-7500R layout detected, keep existing env\n");
+        return;
+    }
+
     printf("II: Configurate otto_flash_layout\n");
 
 	swp_part_info_init();

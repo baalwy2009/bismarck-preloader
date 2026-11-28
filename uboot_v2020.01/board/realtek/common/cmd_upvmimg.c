@@ -358,6 +358,7 @@ do_volume_modify(char *buf, size_t buf_size)
 void hdr_trans(void *img, struct vmimg_hdr *new_p){
 	struct vmimg_hdr *hdr_p;
 	hdr_p = (struct vmimg_hdr *) img;
+	new_p->load_addr = ntohl(hdr_p->load_addr);
 	new_p->img_sz = ntohl(hdr_p->img_sz);
 	new_p->key = ntohl(hdr_p->key);
 	new_p->entry_addr = ntohl(hdr_p->entry_addr);

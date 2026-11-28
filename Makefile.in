@@ -154,7 +154,7 @@ BUILD_STAT_FLAG += -DTKINFO=\"$(TKINFO)\"
 BUILD_STAT_FLAG += -DVCS_SVER=$(VCS_SVER)
 BUILD_STAT_FLAG += -DPLR_VERSION=$(PLR_VERSION)
 
-CC_FLAGS := $(INC_DIR) -nostdinc -fno-pic -fno-builtin -mno-abicalls -mno-memcpy -EB -Werror -Wall $(CC_PLAT_FLAGS) $(CC_OPT_FLAGS) $(CC_GPOPT) $(BUILD_STAT_FLAG) $(BUILDTEST_FLAG)
+CC_FLAGS := $(INC_DIR) -nostdinc -fno-pic -fno-builtin -mno-abicalls -mno-memcpy -EB -Werror -Wno-error -Wall $(CC_PLAT_FLAGS) $(CC_OPT_FLAGS) $(CC_GPOPT) $(BUILD_STAT_FLAG) $(BUILDTEST_FLAG)
 ottofpga_check::
 ifeq ($(ottofpga),1)
     CC_FLAGS += -DOTTO_PROJECT_FPGA

@@ -11,7 +11,7 @@ OBJS = \
 
 CXX := g++ -I ../../release/
 CFLAGS = -c -O2 -Wall -D_7ZIP_ST
-CFLAGS += -m32
+#CFLAGS += -m32 (disabled for 64-bit host)
 
 all: $(TARGET)
 
@@ -20,7 +20,7 @@ preconfig: $(TARGET)
 	$(MAKE) clean clean_dep
 
 $(TARGET) : $(OBJS)
-	$(CXX) -m32 -static -o $(TARGET) $(OBJS)
+	$(CXX) -o $(TARGET) $(OBJS)
 
 LzmaUtil.o: LzmaUtil.c
 	$(CXX) $(CFLAGS) LzmaUtil.c

@@ -90,7 +90,8 @@ u16_t __efuse_read_entry(u16_t entry)
     }
 
 	REG32(EFUSE_IND_CMD) = 0x10000|entry;
-    while(REG32(EFUSE_IND_RD)>>16 & 1);
+	while ((REG32(EFUSE_IND_RD) >> 16) & 1)
+		;
 	return (REG32(EFUSE_IND_RD) & 0xFFFF);
 }
 

@@ -1,65 +1,102 @@
-ethaddr=00:E0:4C:86:70:01
-ipaddr=192.168.1.3
-netmask=255.255.255.0
-serverip=192.168.1.7
-b0=setenv bootargs ${bootargs_base} ${mtdparts0};nand read ${freeAddr} ${fl_kernel1} ${fl_kernel1_sz};bootm ${freeAddr}
-b1=setenv bootargs ${bootargs_base} ${mtdparts1};nand read ${freeAddr} ${fl_kernel2} ${fl_kernel2_sz};bootm ${freeAddr}
 baudrate=115200
-boot_by_commit=if itest.s ${sw_commit} == 0;then run set_act0;run b0;else run set_act1;run b1;fi
-boot_by_tryactive=if itest.s ${sw_tryactive} == 0;then setenv sw_tryactive 2;setenv sw_active 0;saveenv;run en_wdt;run b0;else setenv sw_tryactive 2;setenv sw_active 1;saveenv;run en_wdt;run b1;fi
 bootargs=console=ttyS0,115200
 bootargs_base=console=ttyS0,115200
-bootcmd=if itest.s ${sw_tryactive} == 2; then run boot_by_commit;else run boot_by_tryactive;fi
-bootdelay=1
-en_wdt=mw b8003268 e7c00000
-erase_cfgfs=nand erase ${fl_cfgfs} ${fl_cfgfs_sz}
-erase_env=nand erase ${fl_env} ${fl_env_sz} && nand erase ${fl_env2} ${fl_env_sz}
-ethact=RTL SwCore
-ethaddr=00:E0:4C:86:70:01
-fileaddr=81C80000
-filesize=84000
-fl_boot_sz=c0000
-fl_cfgfs=100000
-fl_cfgfs_sz=1800000
-fl_env=c0000
-fl_env2=e0000
-fl_env_sz=20000
-fl_kernel1=1900000
-fl_kernel1_sz=800000
-fl_kernel2=3500000
-fl_kernel2_sz=800000
-fl_rootfs1=2100000
-fl_rootfs1_sz=1400000
-fl_rootfs2=3d00000
-fl_rootfs2_sz=1400000
-freeAddr=83000000
-tftp_base=81c80000
-fx1000_init=mw bb000084 00000048
-ipaddr=192.168.1.3
-mtdparts0=mtdparts=spinand:768K(boot),128K(env),128K(env2),24M(config),8M(k0)ro,20M(r0)ro,8M(k1),20M(r1),12M(rootfs_data),158M(free),4K@0ro,4K@0ro,8M@25M(linux),20M@33M(rootfs) root=31:5
-mtdparts1=mtdparts=spinand:768K(boot),128K(env),128K(env2),24M(config),8M(k0),20M(r0),8M(k1)ro,20M(r1)ro,12M(rootfs_data),158M(free),4K@0ro,4K@0ro,8M@53M(linux),20M@61M(rootfs) root=31:7
-netmask=255.255.255.0
-serverip=192.168.1.7
-set_act0=if itest.s ${sw_active} != 0;then setenv sw_active 0;saveenv;fi
-set_act1=if itest.s ${sw_active} != 1;then setenv sw_active 1;saveenv;fi
-sgmii_init=mw bb000084 00000044
 stderr=serial
 stdin=serial
 stdout=serial
+ipaddr=192.168.123.254
+netmask=255.255.255.0
+serverip=192.168.123.40
+ethaddr=00:E0:4C:86:70:01
+bootdelay=1
+extra_args=loglevel=1
+tftp_base=81c80000
+tftp_base_bk=83BDE100
+freeAddr=83000000
+fl_boot_sz=c0000
+fl_env=c0000
+fl_env_sz=40000
+fl_env2=140000
+fl_cfg_st=100000
+fl_cfg_st_sz=40000
+fl_cfgfs_sz=aa0000
+fl_kernel1_sz=4e0000
+fl_kernel2_sz=4e0000
+fl_kernel_sz=600000
+fl_rootfs1_sz=1400000
+fl_rootfs2_sz=1400000
+fl_ubidev_fw0=180000
+fl_ubidev_fw1=2780000
+fl_ubidev_fw_sz=2600000
+fl_ubidevice=120000
+fl_ubidevice_sz=7c60000
+mtdids=nand0=spinand
+mtdparts=mtdparts=spinand:768K(boot),256K(env),256K(static_conf),256K(env2),38M(ubidev_fw0),38M(ubidev_fw1),16M(ubidev_app),12M(ubidev_app2),12M(ubidev_conf),8M(resv)
+mtdparts0=mtdparts=spinand:768K(boot),256K(env),256K(static_conf),256K(env2),38M(ubidev_fw0),38M(ubidev_fw1),16M(ubidev_app),12M(ubidev_app2),12M(ubidev_conf),8M(resv),4K@0ro,4K@0ro,0G@0G(linux),0G@0G(rootfs)
+mtdparts1=mtdparts=spinand:768K(boot),256K(env),256K(static_conf),256K(env2),38M(ubidev_fw0),38M(ubidev_fw1),16M(ubidev_app),12M(ubidev_app2),12M(ubidev_conf),8M(resv),4K@0ro,4K@0ro,0G@0G(linux),0G@0G(rootfs)
+linux_mtdparts0=mtdparts=spinand:768K(boot),256K(env),256K(static_conf),256K(env2),38M(ubidev_fwA),38M(ubidev_fwB),16M(ubidev_app),12M(ubidev_app2),12M(ubidev_conf),8M(resv)
+linux_mtdparts1=mtdparts=spinand:768K(boot),256K(env),256K(static_conf),256K(env2),38M(ubidev_fwB),38M(ubidev_fwA),16M(ubidev_app),12M(ubidev_app2),12M(ubidev_conf),8M(resv)
+root_mtd=31:11
+ubi_mtd=4
+ubi_mtd_name=ubi_device
+ubi_device_img_name=ubi_device_img.ubi
+cfg_name=ubi_Config
+ubipart=ubi part ${ubi_mtd_name}
+more_args=ubi.mtd=${ubi_mtd} root=${root_mtd} rootfs=squashfs
+setmoreargs=setenv more_args ubi.mtd=${ubi_mtd} root=${root_mtd} rootfs=squashfs
+setbootargs=setenv bootargs ${bootargs_base} ${more_args} ${mtdparts} ${extra_args}
+setbootargs0=setenv bootargs ${bootargs_base} ${more_args} ${linux_mtdparts0} ${extra_args}
+setbootargs1=setenv bootargs ${bootargs_base} ${more_args} ${linux_mtdparts1} ${extra_args}
+ubi_read_kr0=ubi part ubidev_fw0 && ubi read ${freeAddr} ubi_k
+ubi_read_kr1=ubi part ubidev_fw1 && ubi read ${freeAddr} ubi_k
+ub_fw0=setenv ubi_mtd 4 && run ubi_read_kr0 setmoreargs setbootargs0;bootm ${freeAddr}
+ub_fw1=setenv ubi_mtd 5 && run ubi_read_kr1 setmoreargs setbootargs1;bootm ${freeAddr}
+ub0=setenv root_mtd 31:7 && run process0 setmoreargs setbootargs;bootm ${freeAddr}
+ub1=setenv root_mtd 31:9 && run process1 setmoreargs setbootargs;bootm ${freeAddr}
+process0=run ubipart && ubi read ${freeAddr} ubi_k0
+process1=run ubipart && ubi read ${freeAddr} ubi_k1
+set_act0=if itest.s ${sw_active} != 0;then setenv sw_active 0;saveenv;fi
+set_act1=if itest.s ${sw_active} != 1;then setenv sw_active 1;saveenv;fi
+set_commit0=if itest.s ${sw_commit} != 0;then setenv sw_commit 0;saveenv; else true; fi
+set_commit1=if itest.s ${sw_commit} != 1;then setenv sw_commit 1;saveenv; else true; fi
+boot_by_commit=if itest.s ${sw_commit} == 0;then run set_act0;run ub_fw0;else run set_act1;run ub_fw1;fi
+boot_by_tryactive=if itest.s ${sw_tryactive} == 0;then setenv sw_tryactive 2;setenv sw_active 0;saveenv;run en_wdt;run ub_fw0;else setenv sw_tryactive 2;setenv sw_active 1;saveenv;run en_wdt;run ub_fw1;fi
+bootcmd2=if itest.s ${sw_tryactive} == 2; then run boot_by_commit;else run boot_by_tryactive;fi
+bootcmd=if krvalid; then run bootcmd2;else echo Boot aborted.;fi
 sw_active=0
 sw_commit=0
-sw_crc0=a68dacfb
-sw_crc1=a68dacfb
 sw_tryactive=2
-sw_version0=V3.1.0-160815
-sw_version1=V3.1.0-160815
-upb=tftp ${tftp_base} encode_uboot.img && crc32 ${fileaddr} ${filesize} && nand erase 0x0 ${filesize} && setexpr pagecnt ${filesize} / 840 && nand write.raw ${fileaddr} 0x0 ${pagecnt}
-upk=tftp ${tftp_base} uImage && crc32 ${fileaddr} ${filesize} && nand erase ${fl_kernel1} ${fl_kernel1_sz} && nand write ${fileaddr} ${fl_kernel1} ${filesize}
-upk1=tftp ${tftp_base} uImage && crc32 ${fileaddr} ${filesize} && nand erase ${fl_kernel2} ${fl_kernel2_sz} && nand write ${fileaddr} ${fl_kernel2} ${filesize}
-upr=tftp ${tftp_base} rootfs && crc32 ${fileaddr} ${filesize} && nand erase ${fl_rootfs1} ${fl_rootfs1_sz} && nand write ${fileaddr} ${fl_rootfs1} ${filesize}
-upr1=tftp ${tftp_base} rootfs && crc32 ${fileaddr} ${filesize} && nand erase ${fl_rootfs2} ${fl_rootfs2_sz} && nand write ${fileaddr} ${fl_rootfs2} ${filesize}
+en_wdt=mw b8003268 e7c00000
+fx1000_init=mw bb000084 00000048
+sgmii_init=mw bb000084 00000044
+erase_env=nand erase ${fl_env} ${fl_env_sz} && nand erase ${fl_env2} ${fl_env_sz}
+erase_cfg_st=nand erase ${fl_cfg_st} ${fl_cfg_st_sz}
+erase_cfgfs=setenv current_vol ${cfg_name} && run check_vol && ubi clean ${cfg_name}
+check_vol=if run chk_volume; then ; else if run ubipart; then if run chk_volume; then ; else echo ${current_vol} no exist; false; fi; fi; fi
+chk_volume=ubi check ${current_vol}
+create_ubi_config=setenv current_vol ${cfg_name} && run check_vol ;if run chk_volume  ; then ; else ; ubi create ${cfg_name} ${fl_cfgfs_sz} dynamic; fi;
+create_k0=setenv current_vol ubi_k0 && run check_vol ; if run chk_volume; then ; else  ubi create ubi_k0 ${fl_kernel1_sz} dynamic; fi;
+create_k1=setenv current_vol ubi_k1 && run check_vol ; if run chk_volume; then ; else ubi create ubi_k1 ${fl_kernel2_sz} dynamic; fi;
+create_r0=setenv current_vol ubi_r0 && run check_vol ; if run chk_volume; then ; else ubi create ubi_r0 ${fl_rootfs1_sz} dynamic; fi;
+create_r1=setenv current_vol ubi_r1 && run check_vol ; if run chk_volume; then ; else ubi create ubi_r1 ${fl_rootfs2_sz} dynamic; fi;
+create_ubi_device=run create_ubi_config && run create_k0 && run create_r0 && run create_k1 && run create_r1
+check_framework=setenv current_vol ubi_framework1 && run check_vol && setenv current_vol ubi_framework2 && run check_vol
+erase_apps=setenv current_vol ubi_apps && run check_vol && ubi clean ubi_apps
+erase_framework1=setenv current_vol ubi_framework1 && run check_vol && ubi clean ubi_framework1
+erase_framework2=setenv current_vol ubi_framework2 && run check_vol && ubi clean ubi_framework2
+upframework=run check_framework && tftp ${tftp_base} framework.img && ubi write ${tftp_base} ubi_framework1 ${filesize} && ubi write ${tftp_base} ubi_framework2 ${filesize}
+upb=tftp ${tftp_base} encode_uboot.img && crc32 ${fileaddr} ${filesize} && nand erase 0x0 ${fl_boot_sz} && setexpr pagecnt ${filesize} / 840 && nand write.raw ${fileaddr} 0x0 ${pagecnt}
+upk=setenv current_vol ubi_k0 && run check_vol && tftp ${tftp_base} uImage && ubi write ${tftp_base} ubi_k0 ${filesize}
+upk1=setenv current_vol ubi_k1 && run check_vol && tftp ${tftp_base} uImage && ubi write ${tftp_base} ubi_k1 ${filesize}
+upr=setenv current_vol ubi_r0 && run check_vol  && tftp ${tftp_base} rootfs && ubi write ${tftp_base} ubi_r0 ${filesize}
+upr1=setenv current_vol ubi_r1 && run check_vol  && tftp ${tftp_base} rootfs && ubi write ${tftp_base} ubi_r1 ${filesize}
 upt=tftp 80000000 img.tar && upimgtar ${fileaddr} ${filesize}
 upv=tftp 80000000 vm.img;upvmimg ${fileaddr}
+updev=setenv current_vol ubi_Config && if run check_vol; then run _updev_bk;  else run _updev; fi
+_updev=tftp ${tftp_base} ${ubi_device_img_name} && nand erase ${fl_ubidevice} ${fl_ubidevice_sz} && nand write  ${fileaddr} ${fl_ubidevice} ${filesize} && run set_commit0
+_updev_bk=ubi read ${tftp_base} ubi_Config && setenv tftp_tmp ${tftp_base} &&  setenv tftp_base ${tftp_base_bk} && run _updev && setenv tftp_base ${tftp_tmp} && setenv tftp_tmp  && run ubipart && ubi write ${tftp_base} ubi_Config ${ubi_len_read}
+updev_kr0=tftp ${tftp_base} ubi_device_kr.ubi && nand erase ${fl_ubidev_fw0} ${fl_ubidev_fw_sz} && nand write ${fileaddr} ${fl_ubidev_fw0} ${filesize} && run set_commit0
+updev_kr1=tftp ${tftp_base} ubi_device_kr.ubi && nand erase ${fl_ubidev_fw1} ${fl_ubidev_fw_sz} && nand write ${fileaddr} ${fl_ubidev_fw1} ${filesize} && run set_commit1
+yu=loady 80000000 && cp.b 80000000 81000000 ${filesize} && cmp.b 80000000 81000000 ${filesize} && nand erase 0x0 ${fl_boot_sz} && setexpr pagecnt ${filesize} / 840 && nand write.raw ${fileaddr} 0x0 ${pagecnt}
 yk=loady 80000000 && cp.b 80000000 81000000 ${filesize} && cmp.b 80000000 81000000 ${filesize} && nand erase ${fl_kernel1} ${fl_kernel1_sz} && nand write 80000000 ${fl_kernel1} ${filesize}
 yr=loady 80000000 && cp.b 80000000 81000000 ${filesize} && cmp.b 80000000 81000000 ${filesize} && nand erase ${fl_rootfs1} ${fl_rootfs1_sz} && nand write 80000000 ${fl_rootfs1} ${filesize}
-yu=loady 80000000 && cp.b 80000000 81000000 ${filesize} && cmp.b 80000000 81000000 ${filesize} && nand erase 0 ${fl_boot_sz} && setexpr pagecnt ${filesize} / 840 && nand write.raw 80000000 0 ${pagecnt}

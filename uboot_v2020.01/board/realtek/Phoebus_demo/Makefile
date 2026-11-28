@@ -4,7 +4,7 @@ PLATFORM_CPPFLAGS += -I./board/$(VENDOR)/common -I./board/$(BOARDDIR) -I$(OTTO_M
 
 PROJ_FOLDER := $(CONFIG_PROJ_FOLDER:"%"=%)
 
-obj-y += board.o cmd_otp.o
+obj-y += board.o cmd_otp.o cmd_krvalid.o
 ifneq ($(CONFIG_MULITCASTUPGRADE_BIND_WPSBUTTON),)
 obj-y += swp_gpio_state.o
 endif

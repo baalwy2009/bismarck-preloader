@@ -1,0 +1,9 @@
+#
+# Toolchain configuration for the U-Boot 2020.01 build.
+#
+# Run ../scripts/setup-toolchain.sh to install ../toolchain, or override:
+#   make CROSS_COMPILE=/opt/toolchain/bin/mips-openwrt-linux-gnu-
+#
+TOOLCHAIN_DIR ?= $(CURDIR)/../toolchain
+CROSS_COMPILE ?= $(TOOLCHAIN_DIR)/bin/mips-openwrt-linux-gnu-
+OTTO_TOP ?= $(CURDIR)/..

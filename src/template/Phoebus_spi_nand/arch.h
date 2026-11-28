@@ -14,7 +14,7 @@ extern u8_t mapped_physical_sram_start;
 #define OTTO_BIG_BUFFER_END   ((u32_t)(&mapped_physical_sram_start))
 
 #ifndef DONT_DECLAIRE__SOC_SYMBOLS
-    extern soc_t _soc SECTION_SDATA;
+    extern soc_t _soc SECTION_SOC_STRU;
     #include <bios_io.h>
     #define _spi_nand_info (_soc.flash_info.spi_nand_info)
 
