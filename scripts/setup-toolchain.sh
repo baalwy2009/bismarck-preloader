@@ -19,7 +19,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-REPO="jameywine/bismarck-preloader"
+REPO="baalwy2009/bismarck-preloader"
 RELEASE_TAG="toolchain-v1"
 ASSET="toolchain-mips_mips32-nomips16-glibc-gcc11.2.0.tar.xz"
 DEST="${TOOLCHAIN_DIR:-$ROOT/toolchain}"
