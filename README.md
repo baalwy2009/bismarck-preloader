@@ -10,7 +10,7 @@
 
 - `krvalid` لإدارة/فحص CRC لصورتي الـ firmware (`ubidev_fw0/1`) كما في البوت الأصلي.
 - أمر `tftpput` (رفع الملفات من الجهاز إلى سيرفر TFTP) — غير موجود في بوت LG الأصلي.
-- أمر `gpio` لاختبار منافذ RTL8198D الـ96 (`status`, `dump`, `input`, `set`, `clear`, `toggle`, `dir`, `get`, `en`).
+- أمر `gpio` لاختبار منافذ RTL8198D الـ96 (`status`, `status -a`, `dump`, `input`, `set`, `clear`, `toggle`, `dir`, `get`, `en`).
 - `CONFIG_ENV_SIZE=0x20000` مطابق للبيئة الأصلية، مع الحفاظ على بيئة LG
   (`sw_commit`, `sw_tryactive`, `fl_*`, `mtdparts`) بدل استبدالها.
 - صورة جاهزة للتفليش: `images/encode_uboot.img` (811,008 بايت = 384 صفحة × 2112).

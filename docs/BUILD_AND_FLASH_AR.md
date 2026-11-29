@@ -149,8 +149,8 @@ make all
 | الملف | الحجم التقريبي |
 |---|---|
 | `release/plr.img` | 99,332 بايت (24 صفحة) |
-| `uboot_v2020.01/u-boot.bin` | 486,656 بايت |
-| `uboot_v2020.01/u-boot.pimg` | 173,927 بايت (تقريبي) |
+| `uboot_v2020.01/u-boot.bin` | 487,264 بايت |
+| `uboot_v2020.01/u-boot.pimg` | 174,128 بايت (تقريبي) |
 | `release/encode_uboot.img` | **811,008 بايت** (384 صفحة) |
 
 اختلاف بسيط في حجم `u-boot.pimg` طبيعي لأنه يعتمد على تاريخ/إصدار البناء، لكن
@@ -325,10 +325,10 @@ tftpput 0x81c80000 0x1000 test.bin
 ## 12. تواقيع الصور المرفقة
 
 ```text
-9e282acc9f232f157a966f5834ddc91f3df3f903a303ce88321ee401fcca51ba  images/encode_uboot.img
-e7364a25b84aff57f2ce9d042ddf94d235c719a1d03ac0529f1f24831d7733e0  images/plr.img
-37022a4d661e812531c2f54b28a7f864e89374fb68488a8bb72466b6a0774f8e  images/u-boot.pimg
-73a0d9af72eb3ebae05d835b902e9d7a46c9c353842869a2f2081e12fd93e21f  images/u-boot.bin
+eff027f17dc1100ba7ad18e310ab995498586b144e28104c0a60a1d33c86f56c  images/encode_uboot.img
+6e63875f7117355275b49bf983dee95af91169c5aa28a8f8e7de5908f6aa7a89  images/plr.img
+f22f5749894d6524a453606484067c80d88f6f3990372b73c0cf72d133225a6a  images/u-boot.pimg
+338540ae2b2592a75b6a8019dd398c1f331bee5f255948e3cccfd75dda1a2e8e  images/u-boot.bin
 ```
 
 > الصور المرفقة بُنيت من هذا الكود. عند إعادة البناء قد تتغير تواقيع
@@ -353,6 +353,8 @@ e7364a25b84aff57f2ce9d042ddf94d235c719a1d03ac0529f1f24831d7733e0  images/plr.img
 
 ```text
 gpio status              # عرض سجلات التفعيل والاتجاه والبيانات للمجموعات الثلاث
+gpio status -a           # عرض كل المنافذ الـ96 مع تسميات اللوحة المعروفة
+gpio status all          # مرادف لـ -a
 gpio status 34           # عرض حالة منفذ واحد
 gpio dump                # طباعة حالة كل المنافذ الـ96
 gpio input 34            # ضبط المنفذ كدخل وقراءة قيمته
@@ -372,6 +374,10 @@ gpio en <pin> 1          # ضبط بت تفعيل GPIO في نواة السوي�
 - `en=1` يعني أن المنفذ مُفعّل كـ GPIO؛ الأمر يفعّل البت تلقائياً عند
   `input`/`set`/`clear`/`toggle`/`dir`.
 - `gpio dump` يطبع `I` للدخل و`O` للخرج مع القيمة (`0`/`1`).
+- `gpio status -a` يطبع كل منفذ مع تسميته إن كانت معروفة من DTB الأصلي:
+  `i2c-scl`، `i2c-sda`، `eth-led`، `wps-button`، `reset-button`،
+  `pcie0-reset`، `pcie1-reset`، `wps-led`، و`stock-init`. المنافذ غير المعروفة
+  تُطبع بدون تسمية، و`en=1` وحده لا يعني أن اللوحة تستخدم المنفذ.
 - GPIO34 هو زر WPS في كود اللوحة (`get_wps_button`)، لذا استخدم معه `input`
   للقراءة فقط ولا تجعله خرجاً إلا إذا كنت تعرف الدائرة.
 - تجنب تغيير المنافذ المستخدمة بواسطة NAND أو UART أو Ethernet أثناء الاختبار؛

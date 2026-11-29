@@ -92,6 +92,8 @@ static int rtk_gpio_read(unsigned int gpio)
 static int rtk_gpio_parse(const char *arg, unsigned int *gpio)
 {
 	const char *p = arg;
+	char *end;
+	unsigned long value;
 
 	if (!strncasecmp(p, "gpio", 4))
 		p += 4;
@@ -99,22 +101,68 @@ static int rtk_gpio_parse(const char *arg, unsigned int *gpio)
 	while (*p == '_' || *p == '-' || *p == ' ')
 		p++;
 
-	if (!*p)
+	if (*p < '0' || *p > '9')
 		return -1;
 
-	*gpio = simple_strtoul(p, NULL, 0);
-	if (*gpio >= RTK_GPIO_NUM)
+	value = simple_strtoul(p, &end, 0);
+	if (*end || value >= RTK_GPIO_NUM)
 		return -1;
+
+	*gpio = value;
 
 	return 0;
 }
 
+static const char *rtk_gpio_label(unsigned int gpio)
+{
+	switch (gpio) {
+	case 0:
+		return "i2c-scl";
+	case 1:
+		return "i2c-sda";
+	case 2:
+	case 3:
+	case 5:
+	case 10:
+	case 15:
+	case 16:
+	case 28:
+	case 30:
+		return "eth-led";
+	case 25:
+		return "stock-init";
+	case 34:
+		return "wps-button";
+	case 37:
+		return "reset-button";
+	case 39:
+		return "pcie1-reset";
+	case 40:
+		return "pcie0-reset";
+	case 56:
+		return "wps-led";
+	default:
+		return NULL;
+	}
+}
+
 static void rtk_gpio_show(unsigned int gpio)
 {
-	printf("gpio %u: en=%d dir=%s data=%d\n", gpio,
+	const char *label = rtk_gpio_label(gpio);
+
+	printf("gpio %u: en=%d dir=%s data=%d%s%s\n", gpio,
 	       rtk_gpio_is_enabled(gpio),
 	       rtk_gpio_get_dir(gpio) ? "out" : "in",
-	       rtk_gpio_read(gpio));
+	       rtk_gpio_read(gpio),
+	       label ? "  " : "", label ? label : "");
+}
+
+static void rtk_gpio_show_all(void)
+{
+	unsigned int gpio;
+
+	for (gpio = 0; gpio < RTK_GPIO_NUM; gpio++)
+		rtk_gpio_show(gpio);
 }
 
 static void rtk_gpio_show_groups(void)
@@ -158,6 +206,10 @@ static int do_rtk_gpio(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[]
 	if (!strcmp(cmd, "status") || !strcmp(cmd, "show")) {
 		if (argc < 3) {
 			rtk_gpio_show_groups();
+			return 0;
+		}
+		if (!strcmp(argv[2], "-a") || !strcmp(argv[2], "all")) {
+			rtk_gpio_show_all();
 			return 0;
 		}
 		if (rtk_gpio_parse(argv[2], &gpio))
@@ -243,6 +295,7 @@ U_BOOT_CMD(
 	gpio, 5, 1, do_rtk_gpio,
 	"query and control RTL8198D GPIO pins",
 	"status [pin]          - show group registers or one pin\n"
+	"status -a|all          - show all 96 pins with board labels\n"
 	"gpio dump               - dump all 96 pins\n"
 	"gpio input <pin>        - configure input and read value\n"
 	"gpio set <pin> [0|1]    - configure output (default 1)\n"
