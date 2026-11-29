@@ -10,6 +10,7 @@
 
 - `krvalid` لإدارة/فحص CRC لصورتي الـ firmware (`ubidev_fw0/1`) كما في البوت الأصلي.
 - أمر `tftpput` (رفع الملفات من الجهاز إلى سيرفر TFTP) — غير موجود في بوت LG الأصلي.
+- أمر `gpio` لاختبار منافذ RTL8198D الـ96 (`status`, `dump`, `input`, `set`, `clear`, `toggle`, `dir`, `get`, `en`).
 - `CONFIG_ENV_SIZE=0x20000` مطابق للبيئة الأصلية، مع الحفاظ على بيئة LG
   (`sw_commit`, `sw_tryactive`, `fl_*`, `mtdparts`) بدل استبدالها.
 - صورة جاهزة للتفليش: `images/encode_uboot.img` (811,008 بايت = 384 صفحة × 2112).
@@ -63,7 +64,8 @@ reset
 ## English summary
 
 Bootloader for the LG GAPD-7500R (RTL8198D-VG2, 128 MiB SPI-NAND). It adds the
-stock `krvalid` command and `tftpput`, keeps the vendor environment layout
-(`CONFIG_ENV_SIZE=0x20000`), and produces a ready-to-flash 811,008-byte image.
+stock `krvalid` command, `tftpput`, and a board-level `gpio` debug command for
+the 96 RTL8198D pins. It keeps the vendor environment layout
+(`CONFIG_ENV_SIZE=0x20000`) and produces a ready-to-flash 811,008-byte image.
 Run `./scripts/setup-toolchain.sh` then `./scripts/build.sh`. Flashing and
 recovery instructions are in [docs/BUILD_AND_FLASH_AR.md](docs/BUILD_AND_FLASH_AR.md).
