@@ -165,17 +165,30 @@ sha256sum -c SHA256SUMS
 
 ## 5. بنية الصورة
 
+كل صفحة 2112 بايت = 2048 بيانات + 64 OOB، والصورة 384 صفحة:
+
 ```text
-raw page 0   .. 23    : Preloader (24 صفحة)
-raw page 24  .. 127   : محجوز/غير مستخدم
-raw page 128 .. 255   : نسخة U-Boot رقم 1
-raw page 256 .. 383   : نسخة U-Boot رقم 2
+raw page 0   .. 60    : Preloader — النسخة 0 (61 صفحة)
+raw page 61  .. 121   : Preloader — النسخة 1 (61 صفحة)
+raw page 122 .. 127   : حشو 0xFF
+raw page 128 .. 213   : U-Boot uImage — النسخة 0 (86 صفحة)
+raw page 214 .. 255   : حشو 0xFF
+raw page 256 .. 341   : U-Boot uImage — النسخة 1 (86 صفحة)
+raw page 342 .. 383   : حشو 0xFF
 ```
 
-- كل صفحة 2112 بايت = 2048 بيانات + 64 OOB/ECC.
-- إجمالي 384 صفحة = 768K بيانات = منطقة `boot` بالكامل.
-- الصورة الناتجة تحتوي OOB جاهزاً، لذلك تُكتب بـ `nand write.raw` أو بمبرمج
-  خارجي كما هي، دون أي تحويل إضافي.
+- إجمالي 384 صفحة = 768K بيانات = منطقة `boot` بالكامل (0xC0000 منطقياً).
+- حجم الملف 384 × 2112 = **811,008 بايت (0xC6000)** لأنه يتضمن OOB.
+- الـOOB ليس ECC فقط؛ هو فهرس قطع يقرأه الـPreloader:
+
+| صفحات | توقيع OOB | المعنى |
+|---|---|---|
+| 24–60 و85–121 | `0343` | فهرس قطع Preloader: `idx` من 0x18 إلى 0x3C، `total`=0x3D، `copies`=2 |
+| 128–213 و256–341 | `5210` | فهرس قطع U-Boot: `idx` من 0 إلى 0x55 (النسخة 1 +0x10000)، `total`=0x56، `copies`=2 |
+| 0–23 و61–84 | `FFFF` | أول 24 قطعة من كل نسخة Preloader بلا فهرس |
+
+- لذلك تُكتب الصورة بـ `nand write.raw` أو بمبرمج خارجي **كما هي**؛ أي أداة
+  تكتب البيانات فقط (مثل `mtd write`/`flashcp`) ستفقد هذه الفهارس وتُفسد الإقلاع.
 
 ## 6. إعداد TFTP والسيريال
 
@@ -256,6 +269,86 @@ reset
 
 > لا تستخدم `nand write` العادي (2048 بايت/صفحة) مع هذه الصورة؛ استخدم
 > `nand write.raw` أو المبرمج الخارجي.
+
+### الطريقة D: من OpenWrt (Linux) — غير موصى بها
+
+> ⚠️ **لا تستخدم `mtd write` أو `flashcp` مع `encode_uboot.img`.**
+> الصورة تحتوي 64 بايت OOB لكل صفحة (توقيع Preloader + عدد القطع + ECC).
+> `mtd write` يكتب البيانات فقط ويترك النواة تولّد ECC/OOB من جديد، فيفقد
+> توقيع الـPreloader وتصبح الصورة غير قابلة للإقلاع.
+
+الملف الصحيح هو نفسه المستخدم مع U-Boot/المبرمج:
+
+| الملف | الحجم | لماذا |
+|---|---|---|
+| `images/encode_uboot.img` | 811,008 بايت (384 صفحة) | الصورة الكاملة: Preloader + نسختا U-Boot مع OOB |
+| `images/plr.img` | 99,332 بايت | Preloader فقط — لا تكتبه وحده |
+| `images/u-boot.bin` / `u-boot.pimg` | — | مكوّنات U-Boot فقط، ليست صورة `mtd0` |
+
+توثيق: SHA-256 للصورة الكاملة هو
+`eff027f17dc1100ba7ad18e310ab995498586b144e28104c0a60a1d33c86f56c`.
+
+خطوات التحقق والنسخ الاحتياطي قبل أي كتابة:
+
+```sh
+cat /proc/mtd
+cat /sys/class/mtd/mtd0/writesize  # 2048
+cat /sys/class/mtd/mtd0/oobsize    # 64
+cat /sys/class/mtd/mtd0/oobavail   # 22
+nanddump -o -n -f /tmp/mtd0.raw /dev/mtd0
+ls -l /tmp/mtd0.raw                # 0xC6000 = 811,008
+```
+
+> `oobavail=22` ليس مشكلة: تخطيط هذا الـdriver هو
+> 2 بايت BBM + 22 بايت حرة (2..23) + 40 بايت BCH6 ECC (24..63)،
+> وبيانات فهرس الـPreloader (4..23) تقع بالكامل داخل المنطقة الحرة.
+
+ثم فك الحماية والكتابة:
+
+```sh
+insmod mtd-rw i_want_a_brick=1
+mtd unlock /dev/mtd0
+nandwrite -o /dev/mtd0 /tmp/encode_uboot.img
+```
+
+- `-o` وحده يستخدم وضع `MTD_OPS_PLACE_OOB`: ينسخ الـ64 بايت OOB من الملف
+  كما هي (بما فيها فهرس Preloader)، ثم يعيد الـdriver حساب BCH6 ECC الصحيح
+  في 24..63. هذا هو المكافئ الحقيقي لـ`nand write.raw`.
+- لا تضف `-a` (AUTO_OOB) ولا `-n` (RAW) إلا للتجربة؛ `-o` وحده هو المطلوب.
+- لا تستخدم `mtd write`/`flashcp`: لا ينسخان OOB إطلاقاً.
+- يجب ألا يتخطى `nandwrite` أي بلوك تالف؛ أي تخطي يغيّر التخطيط.
+- تحقق من التطابق بعد الكتابة:
+
+```sh
+nanddump -o -n -f /tmp/mtd0.verify /dev/mtd0
+cmp /tmp/mtd0.verify /tmp/encode_uboot.img && echo MATCH
+```
+
+### إضافة `nanddump`/`nandwrite` إلى بناء OpenWrt
+
+الحزمة هي `mtd-utils` والحزمة الفرعية هي **`nand-utils`** (تثبّت
+`nanddump`, `nandwrite`, `nandtest`, `flash_erase`, `mtdinfo`):
+
+```sh
+cd /path/to/openwrt
+make menuconfig
+# Utilities  --->  <*> nand-utils
+```
+
+أو ابنِ الحزمة وحدها:
+
+```sh
+make package/nand-utils/compile V=s
+make package/nand-utils/install V=s
+```
+
+الناتج: `bin/targets/<target>/<subtarget>/packages/nand-utils_*.ipk`.
+إذا لم تظهر الحزمة: `./scripts/feeds update -a && ./scripts/feeds install mtd-utils`
+أو تأكد من وجود `package/utils/mtd-utils` في شجرتك.
+
+> هذه الطريقة **لم تُختبر على العتاد**. الطريقة الآمنة تبقى `nand write.raw`
+> من U-Boot أو المبرمج الخارجي. لا تلجأ إلى OpenWrt إلا إذا كانت لديك نسخة
+> احتياطية كاملة ووسيلة استعادة (مبرمج أو Preloader CLI).
 
 ## 8. التحقق بعد التفليش
 
